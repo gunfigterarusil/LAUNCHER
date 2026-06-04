@@ -1,0 +1,137 @@
+appId: 'gummercraft'  # DO NOT change — used as NSIS GUID; changing breaks upgrades
+productName: 'GummerCraft Launcher'
+artifactName: 'GummerCraft-Launcher-setup-${version}.${ext}'
+
+copyright: 'Copyright © 2026 GummerCraft Team'
+
+# ASAR improves AV perception: app code is bundled, not loose JS files,
+# and is not flagged as a script payload.
+asar: true
+
+# 'maximum' compression creates high-entropy data in the .exe which AV
+# heuristics classify as a "packed payload" (typical of obfuscated malware).
+# 'normal' is the default and produces a binary with entropy closer to
+# regular installers — far fewer false positives, ~5-10% larger file.
+compression: 'normal'
+
+# Embed extra metadata into the Windows resource section. This makes the
+# .exe show a real "Company"/"Description"/"Product" in File Properties
+# dialog, which both AV reputation services and Windows SmartScreen read
+# to build trust signals.
+extraMetadata:
+  author:
+    name: 'GummerCraft Team'
+    email: 'support@gummercraft.fun'
+  description: 'Minecraft launcher for the GummerCraft modded server. Handles client downloads, mods, settings, and updates.'
+
+# Static assets that NEVER change between code releases are kept outside app.asar.
+# This shrinks app.asar from ~102 MB to ~8 MB, making code-only updates tiny.
+# The unpacked folder is part of the installer but NOT re-downloaded on code updates.
+asarUnpack:
+  - "app/assets/images/backgrounds/**"
+  - "app/assets/fonts/**"
+
+# Exclude dev/test/build artifacts from the final package
+files:
+  - "**/*"
+  - "!dist/**"
+  - "!docs/**"
+  - "!.github/**"
+  - "!.idea/**"
+  - "!.vscode/**"
+  - "!.eslintrc.json"
+  - "!.eslintignore"
+  - "!.nvmrc"
+  - "!.gitignore"
+  - "!dev-app-update.yml"
+  - "!LICENSE.txt"
+  - "!**/*.md"
+  - "!**/*.map"
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,readme.md,readme}"
+  - "!**/node_modules/*/{test,__tests__,tests,example,examples,benchmark,benchmarks}"
+  - "!**/node_modules/**/*.d.ts"
+  - "!**/node_modules/.bin"
+  - "!node_modules/electron-builder/**"
+  - "!node_modules/app-builder-lib/**"
+  - "!node_modules/app-builder-bin/**"
+  - "!node_modules/7zip-bin/**"
+  - "!node_modules/eslint/**"
+  - "!node_modules/typescript/**"
+  - "!node_modules/config-file-ts/**"
+  - "!node_modules/@types/**"
+
+extraResources:
+  - 'libraries'
+
+# Windows Configuration
+win:
+  target:
+    - target: 'nsis'
+      arch: 'x64'
+  # NOTE: The only real fix for Windows Defender / SmartScreen alerts is an
+  # Authenticode certificate. Until we have one:
+  #   - EV cert (~$300/yr): instant SmartScreen reputation, AV false positives drop ~90%
+  #   - OV cert (~$150/yr): builds reputation over ~2 weeks–2 months of downloads
+  # When acquired, set:
+  #   certificateFile: path/to/cert.p12
+  #   certificatePassword: ${CERT_PASSWORD}
+  #   signingHashAlgorithms: ['sha256']
+  publisherName: 'GummerCraft Team'
+  # asInvoker: no UAC prompt at launch — avoids "wants admin" red flag.
+  requestedExecutionLevel: asInvoker
+  icon: 'build/icon.ico'
+  verifyUpdateCodeSignature: false
+
+# Windows Installer Configuration
+nsis:
+  oneClick: false
+  # perMachine: false → installs under %LOCALAPPDATA%\Programs by default.
+  # No Program Files = no UAC prompt at install OR update. Massive reduction
+  # in AV/SmartScreen pushback compared to "install for all users".
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  shortcutName: 'GummerCraft Launcher'
+  uninstallDisplayName: 'GummerCraft Launcher'
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  installerIcon: 'build/icon.ico'
+  uninstallerIcon: 'build/icon.ico'
+  # runAfterFinish: true triggers a child-process spawn from the installer
+  # right after install completes — a classic AV heuristic for droppers.
+  # Setting to false lets the user click the shortcut themselves: same UX,
+  # zero added suspicion.
+  runAfterFinish: false
+  # differentialPackage embeds a manifest that lets electron-updater apply
+  # blockmap-based deltas (~5-15 MB code updates). Already implicit with
+  # the .blockmap output, but stated explicitly here so the contract is clear.
+  differentialPackage: true
+
+# macOS Configuration
+mac:
+  target:
+    - target: 'dmg'
+      arch:
+        - 'x64'
+        - 'arm64'
+  artifactName: 'GummerCraft-Launcher-setup-${version}-${arch}.${ext}'
+  category: 'public.app-category.games'
+
+# Linux Configuration
+linux:
+  target: 'AppImage'
+  maintainer: 'GummerCraft Team'
+  vendor: 'GummerCraft Team'
+  synopsis: 'Modded Minecraft Launcher'
+  description: 'Custom launcher which allows users to join modded servers. All mods, configurations, and updates are handled automatically.'
+  category: 'Game'
+
+directories:
+  buildResources: 'build'
+  output: 'dist'
+
+publish:
+  provider: generic
+  # TODO: Switch to HTTPS once the update server has a valid TLS certificate.
+  # HTTPS is strongly recommended to prevent MITM injection of malicious updates.
+  url: http://149.202.83.15:8089/updates/

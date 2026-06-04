@@ -1,0 +1,23 @@
+# Custom Language File for GummerCraft Launcher
+
+[ejs.app]
+title = "GummerCraft Launcher"
+
+[ejs.landing]
+mediaGitHubURL = "https://gummercraft.fun"
+mediaTelegramURL = "https://t.me/gummercraft"
+mediaTwitterURL = "https://www.tiktok.com/@gummercraft"
+mediaInstagramURL = "https://www.instagram.com/gummercraft"
+mediaYouTubeURL = "https://www.youtube.com/@gummerGames"
+mediaDiscordURL = "https://gummer.cc/tgdiscord"
+mediaBmacURL = "https://buymeacoffee.com/gummer"
+
+[ejs.settings]
+sourceGithubLink = "https://gummercraft.fun"
+supportLink = "https://gummercraft.fun"
+
+[ejs.welcome]
+welcomeHeader = "ЛАСКАВО ПРОСИМО ДО GUMMERCRAFT"
+welcomeDescription = "GummerCraft — це спільнота гравців Minecraft з унікальними серверами та власними модпаками. Тут кожен знайде щось для себе: від класичного виживання до масштабних модифікованих пригод. Долучайся до нас і досліджуй світи, створені нашою командою!"
+welcomeDescCTA = "Кілька кліків відділяють тебе від пригод у GummerCraft."
+welcomeCredits = "⚠️ УВАГА: цей лаунчер зібрано на основі open‑source коду та чергових маніакальних приступів трудоголізму Реймана. Побічні ефекти: нічні коміти, надмірна кількість кави та непереборне бажання «ще один баг — і спати». З любов'ю, команда GK 💚"
